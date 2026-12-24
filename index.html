@@ -13,12 +13,12 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><span>👑 BASHOUSA</span><span id="coins">🪙 0</span></div>
-<div id="district"></div>
+<div id="district"></div><div id="quest" style="position:fixed;top:66px;width:100%;text-align:center;color:#fff;font-weight:700;font-size:14px;text-shadow:0 2px 6px #000;pointer-events:none">🪔 اجمع ٦ عملات وافتح بوابة برج لوليتا</div>
 <div id="joy"><div id="knob"></div></div>
 <div class="btn" id="bAtk" style="bottom:96px;right:22px">⚔️</div>
 <div class="btn" id="bDef" style="bottom:26px;right:92px">🛡️</div>
 <div class="btn" id="bLamp" style="bottom:26px;right:22px">🪔</div>
-<div id="ver">BSH v0.3 — مدينة باشوشا · 2026-12-25</div>
+<div id="ver">BSH v0.4 — مدينة باشوشا الفخمة · 2026-12-25</div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
@@ -35,6 +35,7 @@ let seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
 districts.forEach(d=>{for(let i=0;i<14;i++){let a=rnd()*6.28,r=140+rnd()*300;
  buildings.push({x:d.x+Math.cos(a)*r,y:d.y+Math.sin(a)*r,w:70+rnd()*60,h:60+rnd()*50,c:d.c});}
  for(let i=0;i<22;i++){let a=rnd()*6.28,r=90+rnd()*430;palms.push({x:d.x+Math.cos(a)*r,y:d.y+Math.sin(a)*r});}});
+let lamps=[],roses=[],stars=[];for(let i=0;i<90;i++){let a=rnd()*6.28,r=200+rnd()*950;lamps.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r});}for(let i=0;i<70;i++){let a=rnd()*6.28,r=150+rnd()*1000;roses.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r});}for(let i=0;i<160;i++)stars.push({x:rnd()*WORLD,y:rnd()*WORLD,r:rnd()*1.8+.4});
 for(let i=0;i<24;i++){let a=i/24*6.28;coinsArr.push({x:CX+Math.cos(a)*(420+(i%3)*260),y:CY+Math.sin(a)*(420+(i%3)*260),got:false});}
 // faces
 const faceFiles=['03-islam.jpg','02-سوزان-سيزار-v9.jpg','01-رمشة-سارة-v9.jpg','04-الشمندي-v9.jpg','05-محمود-قطب-v9.jpg','07-سليم-عيون-دهبي-v9.jpg','08-تيتو-v2.jpg','09-يوسف-v2.jpg','10-بوشكا-v9.jpg','14-مريم-v3.jpg','17-جوري-ملكة-القطة.jpg','18-راويه-iyvor6.jpg','19-ميدو-قباري.jpg','21-mostafa.jpg'];
@@ -82,7 +83,7 @@ function frame(){t++;requestAnimationFrame(frame);
   let dx=n.tx-n.x,dy=n.ty-n.y,dd=Math.hypot(dx,dy);
   if(dd>8){n.x+=dx/dd*1.5;n.y+=dy/dd*1.5;n.walk+=.18;if(dx)n.dir=Math.sign(dx);}collide(n);});
  coinsArr.forEach(c=>{if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<46){c.got=true;coins++;
-   document.getElementById('coins').textContent='🪙 '+coins;}});
+   document.getElementById('coins').textContent='🪙 '+coins;document.getElementById('quest').textContent=coins>=6?'👑 بوابة برج لوليتا اتفتحت! روح للقلب':'🪔 اجمع '+(6-coins)+' عملات كمان وافتح بوابة برج لوليتا';try{let a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1180;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.18);}catch(e){}}});
  // district label
  let nd='برج لوليتا — قلب المدينة',best=1e9;
  districts.forEach(d=>{let dd=Math.hypot(d.x-hero.x,d.y-hero.y);if(dd<best){best=dd;nd=d.name}});
@@ -92,8 +93,11 @@ function frame(){t++;requestAnimationFrame(frame);
  // camera
  let camX=Math.max(0,Math.min(WORLD-W,hero.x-W/2)),camY=Math.max(0,Math.min(WORLD-H,hero.y-H/2));
  if(WORLD<W)camX=(WORLD-W)/2;if(WORLD<H)camY=(WORLD-H)/2;
- ctx.fillStyle='#1a2440';ctx.fillRect(0,0,W,H);
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#070d2b');sky.addColorStop(.55,'#16265c');sky.addColorStop(1,'#2a1e4f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.save();ctx.translate(-camX,-camY);
+ctx.fillStyle='#1c2a52';ctx.fillRect(0,0,WORLD,WORLD);
+ctx.strokeStyle='rgba(255,215,0,.055)';ctx.lineWidth=1;for(let gx=0;gx<=WORLD;gx+=120){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,WORLD);ctx.stroke();ctx.beginPath();ctx.moveTo(0,gx);ctx.lineTo(WORLD,gx);ctx.stroke();}
+stars.forEach(st=>{ctx.fillStyle='rgba(255,255,255,'+(.35+Math.sin(t*.06+st.x)*.3)+')';ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,7);ctx.fill();});
  // ground districts
  districts.forEach(d=>{let g=ctx.createRadialGradient(d.x,d.y,60,d.x,d.y,560);
   g.addColorStop(0,d.c+'33');g.addColorStop(1,'transparent');ctx.fillStyle=g;
@@ -111,10 +115,17 @@ function frame(){t++;requestAnimationFrame(frame);
   ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+6,p.y-26,p.x+12,p.y-44);ctx.stroke();
   ctx.strokeStyle='#2fae5f';ctx.lineWidth=4;for(let i=0;i<6;i++){let a=i/6*6.28;
   ctx.beginPath();ctx.moveTo(p.x+12,p.y-44);ctx.quadraticCurveTo(p.x+12+Math.cos(a)*26,p.y-58+Math.sin(a)*8,p.x+12+Math.cos(a)*42,p.y-40+Math.sin(a)*16);ctx.stroke();}});
+ roses.forEach(r=>{ctx.fillStyle='#2b6cff';for(let i=0;i<5;i++){let a=i/5*6.28+t*.01;ctx.beginPath();ctx.arc(r.x+Math.cos(a)*5,r.y+Math.sin(a)*5,4.5,0,7);ctx.fill();}ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(r.x,r.y,2.6,0,7);ctx.fill();});
+ lamps.forEach(l=>{let lg=ctx.createRadialGradient(l.x,l.y-34,2,l.x,l.y-34,58);lg.addColorStop(0,'rgba(255,190,60,.55)');lg.addColorStop(1,'transparent');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(l.x,l.y-34,58,0,7);ctx.fill();ctx.strokeStyle='#3a2c14';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x,l.y-34);ctx.stroke();ctx.fillStyle='#ffcf5c';ctx.beginPath();ctx.arc(l.x,l.y-38,6+Math.sin(t*.1+l.x)*1.2,0,7);ctx.fill();});
  // buildings
- buildings.forEach(b=>{ctx.fillStyle='#24315e';ctx.beginPath();ctx.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,8);ctx.fill();
-  ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='rgba(255,215,0,.85)';for(let i=0;i<4;i++)ctx.fillRect(b.x-b.w/2+10+i*(b.w-20)/3,b.y-8,7,10);});
+ buildings.forEach(b=>{ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,b.y+b.h/2,b.w*.62,13,0,0,7);ctx.fill();
+  let bg=ctx.createLinearGradient(b.x,b.y-b.h,b.x,b.y+b.h/2);bg.addColorStop(0,'#3b4d8f');bg.addColorStop(1,'#1b2850');ctx.fillStyle=bg;
+  ctx.beginPath();ctx.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,9);ctx.fill();ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y-b.h/2,b.w*.34,Math.PI,0);ctx.fill();
+  ctx.strokeStyle='#ffd700';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.x,b.y-b.h/2-b.w*.34);ctx.lineTo(b.x,b.y-b.h/2-b.w*.34-17);ctx.stroke();
+  ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(b.x,b.y-b.h/2-b.w*.34-20,4.5,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,207,92,.95)';for(let i=0;i<4;i++){ctx.beginPath();ctx.roundRect(b.x-b.w/2+9+i*(b.w-18)/3,b.y-6,8,13,4);ctx.fill();}
+  ctx.fillStyle='#0d183f';ctx.beginPath();ctx.roundRect(b.x-10,b.y+b.h/2-30,20,30,9);ctx.fill();ctx.strokeStyle='#ffd700';ctx.stroke();});
  // coins
  coinsArr.forEach(c=>{if(c.got)return;let bob=Math.sin(t*.08+c.x)*4;
   ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(c.x,c.y+bob,13,0,7);ctx.fill();
@@ -127,7 +138,8 @@ function frame(){t++;requestAnimationFrame(frame);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-40,230,0,7);ctx.fill();
  ctx.fillStyle='#123a6e';ctx.beginPath();ctx.moveTo(-62,80);ctx.lineTo(-26,-150);ctx.lineTo(0,-215);ctx.lineTo(26,-150);ctx.lineTo(62,80);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#00f2ff';ctx.lineWidth=3;ctx.stroke();
- ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(0,-215,15,0,7);ctx.fill();
+ ctx.save();ctx.translate(0,-215);ctx.rotate(t*.012);ctx.strokeStyle='#ffd700';ctx.lineWidth=7;for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(0,-24);ctx.stroke();}ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke();ctx.restore();
+ ctx.fillStyle='#00f2ff';ctx.beginPath();ctx.arc(0,-215,7,0,7);ctx.fill();
  ctx.fillStyle='#fff';ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;
  ctx.fillText('برج لوليتا 👑',0,112);ctx.restore();
  // characters sorted by y
@@ -139,6 +151,7 @@ function frame(){t++;requestAnimationFrame(frame);
  if(atkFx>0){atkFx--;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=5;
   ctx.beginPath();ctx.arc(hero.x,hero.y,64,-1+ (14-atkFx)*.22,-.2+(14-atkFx)*.22);ctx.stroke();}
  ctx.restore();
+ ctx.fillStyle='rgba(255,220,120,.8)';for(let i=0;i<26;i++){let fx=(i*173+t*(.6+i%3))%W,fy=(i*97+Math.sin(t*.03+i)*22+H)%H;ctx.beginPath();ctx.arc(fx,fy,1.8,0,7);ctx.fill();}
  // minimap
  let mw=118,mh=118,mx0=W-mw-10,my0=44;
  ctx.fillStyle='rgba(8,12,34,.72)';ctx.beginPath();ctx.roundRect(mx0,my0,mw,mh,10);ctx.fill();
